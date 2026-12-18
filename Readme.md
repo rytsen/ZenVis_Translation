@@ -4,9 +4,9 @@
 
 ## 功能截图
 
-![图标与设置](media/setting.gif)
+![图标与设置](https://raw.githubusercontent.com/rytsen/ZenVis_Translation/main/media/setting.gif)
 
-![翻译与替换](media/translateOrReplace.gif)
+![翻译与替换](https://raw.githubusercontent.com/rytsen/ZenVis_Translation/main/media/translateOrReplace.gif)
 
 ## 功能特性
 
@@ -24,7 +24,7 @@
 
 ### 安装（从 VSIX）
 
-1. 产物为 `zenvis-translate-1.0.1.vsix`。
+1. 产物为 `zenvis-translate-X.X.X.vsix`。
 2. 在 VSCode 中：`扩展` 视图 → 右上角 `...` → `从 VSIX 安装...`，选择该文件。
 
 
