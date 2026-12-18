@@ -8,7 +8,7 @@
 
 ![翻译与替换](https://raw.githubusercontent.com/rytsen/ZenVis_Translation/main/media/translateOrReplace.gif)
 
-## 功能特性
+## 功能预览
 
 - **多翻译引擎**：谷歌、百度、有道、DeepL、OpenAI、微软、阿里。
 - **划词翻译**：在编辑器中选中文字（或光标处的单词）后，右键选择"翻译"或按快捷键，立即弹出浮层翻译。

@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rytsen/zenvis-translate.git"
+    "url": "https://github.com/rytsen/ZenVis_Translation.git"
   },
   "engines": {
     "vscode": "^1.75.0"
