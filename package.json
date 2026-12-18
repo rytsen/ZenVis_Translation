@@ -1,0 +1,496 @@
+{
+  "name": "zenvis-translate",
+  "displayName": "ZenVis Translation",
+  "description": "功能强大的翻译扩展：多引擎翻译、语音朗读、划词翻译、翻译并替换",
+  "version": "1.0.2",
+  "publisher": "ryezen-zenvis-translate",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rytsen/zenvis-translate.git"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "translate",
+    "translation",
+    "翻译",
+    "translator",
+    "tts"
+  ],
+  "icon": "media/extension-icon.png",
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "zenvisTranslate.openPanel",
+        "title": "打开翻译窗口",
+        "icon": {
+          "light": "media/translate-light.svg",
+          "dark": "media/translate-dark.svg"
+        }
+      },
+      {
+        "command": "zenvisTranslate.translate",
+        "title": "翻译",
+        "icon": {
+          "light": "media/translate-light.svg",
+          "dark": "media/translate-dark.svg"
+        }
+      },
+      {
+        "command": "zenvisTranslate.translateAndReplace",
+        "title": "翻译并替换...",
+        "icon": "$(replace-all)"
+      },
+      {
+        "command": "zenvisTranslate.clearHistory",
+        "title": "清空翻译历史"
+      },
+      {
+        "command": "zenvisTranslate.openSettings",
+        "title": "翻译设置"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "zenvisTranslate.translate",
+        "key": "ctrl+shift+y",
+        "mac": "cmd+shift+y",
+        "when": "editorTextFocus"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "zenvisTranslate.translate",
+          "group": "1_modification@0",
+          "when": "editorTextFocus && !editorReadonly && zenvisTranslate.contextMenuEnabled"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "zenvisTranslate.openPanel",
+          "group": "navigation@99",
+          "when": "editorTextFocus"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "zenvisTranslate.openPanel",
+          "when": "true"
+        },
+        {
+          "command": "zenvisTranslate.clearHistory",
+          "when": "true"
+        }
+      ]
+    },
+    "submenus": [],
+    "configuration": {
+      "title": "ZenVis 翻译",
+      "properties": {
+        "zenvisTranslate.engine": {
+          "type": "string",
+          "default": "google",
+          "enum": [
+            "microsoft",
+            "google",
+            "youdao",
+            "baidu",
+            "ali",
+            "deepl",
+            "openai"
+          ],
+          "enumDescriptions": [
+            "微软翻译（需配置订阅密钥）",
+            "谷歌翻译（免费，无需密钥）",
+            "有道翻译（需配置应用凭证）",
+            "百度翻译（需配置应用凭证）",
+            "阿里翻译（需配置 AccessKey）",
+            "DeepL 翻译（需配置 API Key）",
+            "OpenAI 翻译（需配置 API Key）"
+          ],
+          "description": "翻译引擎",
+          "order": 10
+        },
+        "zenvisTranslate.ttsEngine": {
+          "type": "string",
+          "default": "edge",
+          "enum": [
+            "edge",
+            "microsoft",
+            "google",
+            "openai",
+            "system"
+          ],
+          "enumDescriptions": [
+            "Microsoft Edge TTS（免费，无需密钥）",
+            "微软翻译 TTS（需配置订阅密钥）",
+            "Google TTS（免费，无需密钥）",
+            "OpenAI TTS（需配置 API Key）",
+            "系统内置语音（Web Speech，无需密钥）"
+          ],
+          "description": "TTS 朗读引擎",
+          "order": 11
+        },
+        "zenvisTranslate.primaryLanguage": {
+          "type": "string",
+          "default": "zh-CN",
+          "enum": [
+            "auto",
+            "zh-CN",
+            "en",
+            "nl",
+            "zh-TW",
+            "yue",
+            "lzh",
+            "ja",
+            "ko",
+            "fr",
+            "de",
+            "es",
+            "th",
+            "ar",
+            "ru",
+            "pt",
+            "it"
+          ],
+          "enumDescriptions": [
+            "检测语言",
+            "中文（简体）",
+            "英语",
+            "荷兰语",
+            "中文（繁体）",
+            "粤语",
+            "文言文",
+            "日语",
+            "韩语",
+            "法语",
+            "德语",
+            "西班牙语",
+            "泰语",
+            "阿拉伯语",
+            "俄语",
+            "葡萄牙语",
+            "意大利语"
+          ],
+          "description": "主要语言",
+          "order": 20
+        },
+        "zenvisTranslate.sourceLanguage": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "primary",
+            "lastUsed",
+            "zh-CN",
+            "en",
+            "nl",
+            "zh-TW",
+            "yue",
+            "lzh",
+            "ja",
+            "ko",
+            "fr",
+            "de",
+            "es",
+            "th",
+            "ar",
+            "ru",
+            "pt",
+            "it"
+          ],
+          "enumDescriptions": [
+            "检测语言",
+            "主要语言",
+            "上次使用的语言",
+            "中文（简体）",
+            "英语",
+            "荷兰语",
+            "中文（繁体）",
+            "粤语",
+            "文言文",
+            "日语",
+            "韩语",
+            "法语",
+            "德语",
+            "西班牙语",
+            "泰语",
+            "阿拉伯语",
+            "俄语",
+            "葡萄牙语",
+            "意大利语"
+          ],
+          "description": "源语言",
+          "order": 21
+        },
+        "zenvisTranslate.targetLanguage": {
+          "type": "string",
+          "default": "primaryOrEnglish",
+          "enum": [
+            "primaryOrEnglish",
+            "primary",
+            "lastUsed",
+            "auto",
+            "zh-CN",
+            "en",
+            "nl",
+            "zh-TW",
+            "yue",
+            "lzh",
+            "ja",
+            "ko",
+            "fr",
+            "de",
+            "es",
+            "th",
+            "ar",
+            "ru",
+            "pt",
+            "it"
+          ],
+          "enumDescriptions": [
+            "主要语言或英语",
+            "主要语言",
+            "上次使用的语言",
+            "检测语言",
+            "中文（简体）",
+            "英语",
+            "荷兰语",
+            "中文（繁体）",
+            "粤语",
+            "文言文",
+            "日语",
+            "韩语",
+            "法语",
+            "德语",
+            "西班牙语",
+            "泰语",
+            "阿拉伯语",
+            "俄语",
+            "葡萄牙语",
+            "意大利语"
+          ],
+          "description": "目标语言",
+          "order": 22
+        },
+        "zenvisTranslate.mainFontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "主要字体（留空则使用编辑器默认字体）",
+          "order": 30
+        },
+        "zenvisTranslate.transliterationFontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "注音字体（留空则使用编辑器默认字体）",
+          "order": 31
+        },
+        "zenvisTranslate.preserveFormat": {
+          "type": "boolean",
+          "default": false,
+          "description": "翻译时保留内容格式（如换行、缩进）",
+          "order": 32
+        },
+        "zenvisTranslate.getLastWord": {
+          "type": "boolean",
+          "default": false,
+          "description": "未选中文本时，取光标最近的一个单词",
+          "order": 33
+        },
+        "zenvisTranslate.getWordOnOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "打开翻译对话框时自动取词",
+          "order": 34
+        },
+        "zenvisTranslate.ignoreRegex": {
+          "type": "string",
+          "default": "[\\^/#$]",
+          "description": "内容忽略正则表达式，匹配的内容会在翻译前被剔除",
+          "order": 35
+        },
+        "zenvisTranslate.foldOriginal": {
+          "type": "boolean",
+          "default": false,
+          "description": "翻译弹窗中折叠原文",
+          "order": 36
+        },
+        "zenvisTranslate.autoRead": {
+          "type": "boolean",
+          "default": false,
+          "description": "翻译完成后自动朗读",
+          "order": 37
+        },
+        "zenvisTranslate.autoReadTarget": {
+          "type": "string",
+          "default": "original",
+          "enum": [
+            "original",
+            "translated"
+          ],
+          "enumDescriptions": [
+            "原文",
+            "译文"
+          ],
+          "description": "自动朗读的语言",
+          "order": 38
+        },
+        "zenvisTranslate.panelPosition": {
+          "type": "string",
+          "default": "editor",
+          "enum": [
+            "editor",
+            "mouse",
+            "active"
+          ],
+          "enumDescriptions": [
+            "编辑器区域",
+            "鼠标屏幕位置",
+            "当前活动编辑器"
+          ],
+          "description": "翻译弹窗位置",
+          "order": 39
+        },
+        "zenvisTranslate.beforeTranslateSelectLang": {
+          "type": "boolean",
+          "default": false,
+          "description": "翻译前先选择语言",
+          "order": 40
+        },
+        "zenvisTranslate.useLastLang": {
+          "type": "boolean",
+          "default": false,
+          "description": "使用上次选择的语言",
+          "order": 41
+        },
+        "zenvisTranslate.addToContextMenu": {
+          "type": "boolean",
+          "default": true,
+          "description": "加入到编辑器右键上下文菜单",
+          "order": 42
+        },
+        "zenvisTranslate.autoReplaceIfSingleResult": {
+          "type": "boolean",
+          "default": false,
+          "description": "翻译结果只有一个时自动替换",
+          "order": 43
+        },
+        "zenvisTranslate.delimiter": {
+          "type": "string",
+          "default": "-",
+          "description": "多段翻译结果之间的分隔符",
+          "order": 44
+        },
+        "zenvisTranslate.showStatusBarItem": {
+          "type": "boolean",
+          "default": true,
+          "description": "在状态栏显示翻译图标",
+          "order": 45
+        },
+        "zenvisTranslate.baidu.appid": {
+          "type": "string",
+          "default": "",
+          "description": "百度翻译 AppID",
+          "order": 50
+        },
+        "zenvisTranslate.baidu.key": {
+          "type": "string",
+          "default": "",
+          "description": "百度翻译密钥",
+          "order": 51
+        },
+        "zenvisTranslate.youdao.appKey": {
+          "type": "string",
+          "default": "",
+          "description": "有道翻译应用 ID",
+          "order": 52
+        },
+        "zenvisTranslate.youdao.key": {
+          "type": "string",
+          "default": "",
+          "description": "有道翻译应用密钥",
+          "order": 53
+        },
+        "zenvisTranslate.deepl.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "DeepL API Key",
+          "order": 54
+        },
+        "zenvisTranslate.deepl.endpoint": {
+          "type": "string",
+          "default": "https://api-free.deepl.com/v2",
+          "description": "DeepL API 地址（免费版 / 付费版）",
+          "order": 55
+        },
+        "zenvisTranslate.openai.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI API Key",
+          "order": 56
+        },
+        "zenvisTranslate.openai.endpoint": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "OpenAI 兼容 API 地址",
+          "order": 57
+        },
+        "zenvisTranslate.openai.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "OpenAI 模型名称",
+          "order": 58
+        },
+        "zenvisTranslate.microsoft.subscriptionKey": {
+          "type": "string",
+          "default": "",
+          "description": "微软翻译订阅密钥",
+          "order": 59
+        },
+        "zenvisTranslate.microsoft.region": {
+          "type": "string",
+          "default": "eastasia",
+          "description": "微软翻译区域",
+          "order": 60
+        },
+        "zenvisTranslate.ali.accessKeyId": {
+          "type": "string",
+          "default": "",
+          "description": "阿里翻译 AccessKey ID",
+          "order": 61
+        },
+        "zenvisTranslate.ali.accessKeySecret": {
+          "type": "string",
+          "default": "",
+          "description": "阿里翻译 AccessKey Secret",
+          "order": 62
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[markdown]": {}
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "node node_modules/@vscode/vsce/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.75.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.5.0"
+  }
+}
